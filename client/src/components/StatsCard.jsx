@@ -1,20 +1,21 @@
 export default function StatsCard({ icon, label, value, color = 'indigo' }) {
   const gradients = {
-    indigo: 'from-indigo-500 to-violet-500 shadow-indigo-500/25',
-    amber: 'from-amber-500 to-orange-500 shadow-amber-500/25',
-    emerald: 'from-emerald-500 to-teal-500 shadow-emerald-500/25',
-    red: 'from-rose-500 to-red-500 shadow-rose-500/25',
+    indigo:   'from-[#8B5CF6] to-[#6366F1] shadow-[#8B5CF6]/25',
+    amber:    'from-[#F59E0B] to-[#EF4444] shadow-[#F59E0B]/25',
+    emerald:  'from-[#10B981] to-[#059669] shadow-[#10B981]/25',
+    red:      'from-[#EF4444] to-[#F97316] shadow-[#EF4444]/25',
+    violet:   'from-[#A855F7] to-[#8B5CF6] shadow-[#A855F7]/25',
   }
   return (
-    <div className="flex items-center gap-3 rounded-2xl border border-slate-200/70 bg-white p-4 shadow-sm transition-shadow hover:shadow-md dark:border-slate-800 dark:bg-slate-900 sm:gap-4 sm:p-5">
+    <div className="flex items-center gap-3 rounded-2xl border border-[var(--color-border)] p-4 transition-all duration-300 hover:-translate-y-1 glass sm:gap-4 sm:p-5 hover:shadow-[var(--color-shadow-glow)]">
       <div
-        className={`grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-gradient-to-br text-xl text-white shadow-lg sm:h-12 sm:w-12 ${gradients[color]}`}
+        className={`grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-gradient-to-br text-xl text-white shadow-[var(--color-shadow-glow)] sm:h-12 sm:w-12 ${gradients[color]}`}
       >
         {icon}
       </div>
       <div className="min-w-0">
-        <p className="text-xl font-extrabold leading-none tracking-tight sm:text-2xl">{value}</p>
-        <p className="mt-1.5 truncate text-[13px] font-medium text-slate-500 dark:text-slate-400">{label}</p>
+        <p className="text-xl font-extrabold leading-none tracking-tight text-[var(--color-text-primary)] sm:text-2xl">{value}</p>
+        <p className="mt-1.5 truncate text-[13px] font-medium text-[var(--color-text-secondary)]">{label}</p>
       </div>
     </div>
   )

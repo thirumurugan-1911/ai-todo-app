@@ -17,7 +17,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-800 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <div className="min-h-screen bg-[var(--color-bg-main)] text-[var(--color-text-primary)] antialiased">
       {/* Desktop sidebar */}
       <div className="hidden lg:block">
         <Sidebar />
@@ -26,8 +26,8 @@ export default function Layout() {
       {/* Mobile / tablet drawer */}
       {menuOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
-          <div className="absolute inset-y-0 left-0 shadow-2xl">
+          <div className="absolute inset-0 bg-[var(--color-bg-overlay)] backdrop-blur-sm" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-y-0 left-0 shadow-2xl bg-[var(--color-bg-sidebar)]">
             <Sidebar onNavigate={() => setMenuOpen(false)} />
           </div>
         </div>
@@ -35,10 +35,10 @@ export default function Layout() {
 
       {/* Main column */}
       <div className="flex min-h-screen flex-col lg:pl-64">
-        <header className="sticky top-0 z-30 border-b border-slate-200/70 bg-white/80 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/80">
+        <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-bg-main)] backdrop-blur-md">
           <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
             <button
-              className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+              className="grid h-10 w-10 place-items-center rounded-xl border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-card-secondary)] lg:hidden"
               onClick={() => setMenuOpen(true)}
               aria-label="Open menu"
             >
@@ -48,22 +48,24 @@ export default function Layout() {
             </button>
 
             <div className="flex items-center gap-2 lg:hidden">
-              <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-600 text-sm font-bold text-white">✓</div>
-              <span className="font-bold">AI To-Do</span>
+              <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-sm font-bold text-white shadow-[var(--color-shadow-glow)]">
+                ✓
+              </div>
+              <span className="font-bold text-gradient">AI To-Do</span>
             </div>
 
             <div className="flex-1" />
 
             <button
               onClick={toggle}
-              className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              className="grid h-10 w-10 place-items-center rounded-xl border-[var(--color-border)] text-[var(--color-text-secondary)] hover:bg-[var(--color-bg-card-secondary)]"
               aria-label="Toggle dark mode"
             >
               {dark ? '☀️' : '🌙'}
             </button>
             <button
               onClick={() => openForm()}
-              className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md sm:inline-flex"
+              className="hidden items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--color-shadow-glow)] transition-all hover:shadow-[var(--color-shadow-focus)] sm:inline-flex"
             >
               <span className="leading-none">＋</span> New Task
             </button>
@@ -80,7 +82,7 @@ export default function Layout() {
       <button
         onClick={() => openForm()}
         aria-label="Add task"
-        className="fixed bottom-6 right-6 z-30 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 text-2xl text-white shadow-lg shadow-indigo-600/30 sm:hidden"
+        className="fixed bottom-6 right-6 z-30 grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-2xl text-white shadow-[var(--color-shadow-glow)] sm:hidden animate-pulse-glow"
       >
         ＋
       </button>

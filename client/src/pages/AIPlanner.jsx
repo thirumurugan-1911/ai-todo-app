@@ -1,11 +1,9 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef, useCallback } from 'react'
 import { ai } from '../api/client.js'
 import { useToast } from '../context/ToastContext.jsx'
 import PageHeader from '../components/PageHeader.jsx'
 
 const SUGGESTIONS = ['Plan my tasks for today', 'What should I work on first?', 'How should I organize my work?']
-
-const card = 'rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-6'
 
 export default function AIPlanner() {
   const toast = useToast()
@@ -17,6 +15,25 @@ export default function AIPlanner() {
   const [question, setQuestion] = useState('')
   const [chat, setChat] = useState([])
   const [askLoading, setAskLoading] = useState(false)
+
+  const chatEndRef = useRef(null)
+  const messagesContainerRef = useRef(null)
+
+  // Auto-scroll to the latest message whenever chat or loading state changes
+  const scrollToBottom = useCallback(() => {
+    const container = messagesContainerRef.current
+    if (!container) return
+    const endMarker = chatEndRef.current
+    if (endMarker) {
+      endMarker.scrollIntoView({ behavior: 'smooth', block: 'end' })
+    } else {
+      container.scrollTop = container.scrollHeight
+    }
+  }, [])
+
+  useEffect(() => {
+    scrollToBottom()
+  }, [chat, askLoading, planLoading, scrollToBottom])
 
   useEffect(() => {
     ai.status().then(setStatus).catch(() => setStatus(null))
@@ -37,11 +54,11 @@ export default function AIPlanner() {
   async function ask(q = question) {
     if (!q.trim()) return
     setAskLoading(true)
-    setChat((c) => [...c, { q, a: null }])
+    setChat((c) => [...c, { q, a: null, id: Date.now() }])
     setQuestion('')
     try {
       const res = await ai.ask(q)
-      setChat((c) => c.map((m, i) => (i === c.length - 1 ? { ...m, a: res.answer } : m)))
+      setChat((c) => c.map((m) => (m.q === q && m.a === null ? { ...m, a: res.answer } : m)))
     } catch (err) {
       toast.error(err.message)
       setChat((c) => c.slice(0, -1))
@@ -50,8 +67,15 @@ export default function AIPlanner() {
     }
   }
 
+  const handleKeyDown = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault()
+      ask()
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-3xl space-y-6">
+    <div className="mx-auto max-w-3xl space-y-6 animate-fade-in">
       <PageHeader
         icon="✨"
         title="AI Planner"
@@ -59,11 +83,9 @@ export default function AIPlanner() {
         action={
           status && (
             <span
-              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${
-                status.configured
-                  ? 'bg-emerald-50 text-emerald-600 ring-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:ring-emerald-500/30'
-                  : 'bg-amber-50 text-amber-600 ring-amber-200 dark:bg-amber-500/10 dark:text-amber-400 dark:ring-amber-500/30'
-              }`}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold ring-1 ${status.configured
+                ? 'bg-emerald-500/10 text-emerald-400 ring-emerald-500/30'
+                : 'bg-amber-500/10 text-amber-400 ring-amber-500/30'}`}
             >
               {status.configured ? `🤖 AI connected · ${status.model}` : '💡 Demo mode — set AI_API_KEY for real AI'}
             </span>
@@ -72,76 +94,85 @@ export default function AIPlanner() {
       />
 
       {/* Daily plan */}
-      <section className={card}>
+      <section className="rounded-2xl border border-[var(--color-border)] p-5 shadow-[var(--color-shadow-xl)] glass sm:p-6 animate-slide-up">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-lg text-white shadow-lg shadow-indigo-500/25">
+            <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] text-xl text-white shadow-[var(--color-shadow-glow)]">
               🗓️
             </div>
             <div>
-              <h2 className="font-bold">Daily plan</h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">A realistic schedule from your pending tasks</p>
+              <h2 className="font-bold text-[var(--color-text-primary)]">Daily plan</h2>
+              <p className="text-xs text-[var(--color-text-secondary)]">A realistic schedule from your pending tasks</p>
             </div>
           </div>
           <button
             onClick={generatePlan}
             disabled={planLoading}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] px-4 py-2.5 text-sm font-semibold text-white shadow-[var(--color-shadow-glow)] transition-all duration-200 hover:shadow-[var(--color-shadow-focus)] disabled:opacity-50"
           >
             {planLoading ? '⏳ Generating…' : '✨ Generate my plan'}
           </button>
         </div>
         {plan ? (
-          <pre className="whitespace-pre-wrap rounded-xl bg-slate-50 p-4 font-sans text-sm leading-relaxed ring-1 ring-slate-200/70 dark:bg-slate-800/60 dark:ring-slate-700/60">
+          <div className="rounded-xl bg-[var(--color-bg-card-secondary)] p-4 font-sans text-sm leading-relaxed ring-1 ring-[var(--color-border)] text-[var(--color-text-primary)]">
             {plan}
-          </pre>
+          </div>
         ) : (
-          <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-400 dark:border-slate-700">
+          <p className="rounded-xl border border-dashed border-[var(--color-border)] px-4 py-6 text-center text-sm text-[var(--color-text-muted)] bg-[var(--color-bg-card-secondary)]">
             I'll order urgent and due-today tasks first, then group the rest sensibly.
           </p>
         )}
       </section>
 
-      {/* Ask AI */}
-      <section className={card}>
+      {/* Ask AI — chat interface */}
+      <section className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)] p-5 shadow-[var(--color-shadow-xl)] glass sm:p-6 flex flex-col h-[600px]">
         <div className="mb-4 flex items-center gap-3">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-violet-500 to-fuchsia-600 text-lg text-white shadow-lg shadow-violet-500/25">
-            💬
+          <div className="grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br from-[var(--color-accent-secondary)] to-[var(--color-accent-primary)] text-xl text-white shadow-[var(--color-shadow-glow)]">
+            ✨
           </div>
           <div>
-            <h2 className="font-bold">Ask AI</h2>
-            <p className="text-xs text-slate-500 dark:text-slate-400">Chat about your tasks in plain language</p>
+            <h2 className="font-bold text-[var(--color-text-primary)]">Ask AI</h2>
+            <p className="text-xs text-[var(--color-text-secondary)]">Chat about your tasks in plain language</p>
           </div>
         </div>
 
+        {/* Quick suggestion chips */}
         <div className="mb-4 flex flex-wrap gap-2">
           {SUGGESTIONS.map((s) => (
             <button
               key={s}
               onClick={() => ask(s)}
               disabled={askLoading}
-              className="rounded-full border border-slate-300 px-3.5 py-1.5 text-xs font-medium text-slate-600 transition-colors hover:border-indigo-300 hover:bg-indigo-50 hover:text-indigo-600 disabled:opacity-50 dark:border-slate-700 dark:text-slate-300 dark:hover:border-indigo-500/40 dark:hover:bg-indigo-500/10 dark:hover:text-indigo-400"
+              className="rounded-full border border-[var(--color-border)] px-3.5 py-1.5 text-xs font-medium text-[var(--color-text-secondary)] transition-all duration-200 hover:border-[var(--color-accent-secondary)] hover:bg-[color-mix(in_srgb,var(--color-accent-secondary),transparent_90%)] hover:text-[var(--color-text-primary)] disabled:opacity-50"
             >
               {s}
             </button>
           ))}
         </div>
 
-        <div className="mb-4 space-y-3">
+        {/* Messages area */}
+        <div ref={messagesContainerRef} className="flex-1 overflow-y-auto space-y-4 pb-2">
           {chat.map((m, i) => (
-            <div key={i} className="space-y-2">
+            <div key={m.id ?? i} className="flex flex-col animate-message-enter anim-delay-1" style={{ animationDelay: `${i * 0.05}s` }}>
+              {/* User message */}
               <div className="flex justify-end">
-                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-indigo-600 px-4 py-2.5 text-sm text-white shadow-sm">
+                <p className="max-w-[85%] rounded-2xl rounded-br-md bg-gradient-to-br from-[var(--color-accent-primary)] to-[var(--color-accent-highlight)] px-4 py-3 text-sm text-white shadow-[var(--color-shadow-glow)]">
                   {m.q}
                 </p>
               </div>
-              <div className="flex items-start gap-2.5">
-                <div className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-gradient-to-br from-violet-500 to-fuchsia-600 text-xs text-white">✨</div>
-                <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-md bg-slate-100 px-4 py-2.5 text-sm leading-relaxed ring-1 ring-slate-200/60 dark:bg-slate-800 dark:ring-slate-700/60">
+              {/* AI message */}
+              <div className="flex items-start gap-2.5 mt-1">
+                <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-[var(--color-accent-secondary)] to-[var(--color-accent-primary)] text-xs text-white shadow-[var(--color-shadow-glow)] flex-shrink-0 mt-0.5">
+                  ✨
+                </div>
+                <p className="max-w-[85%] whitespace-pre-wrap rounded-2xl rounded-tl-md bg-[var(--color-bg-card)] px-4 py-3 text-sm leading-relaxed ring-1 ring-[var(--color-border)] text-[var(--color-text-primary)] shadow-[var(--color-shadow-xl)]">
                   {m.a ?? (
-                    <span className="inline-flex items-center gap-2 text-slate-400">
-                      <span className="h-3 w-3 animate-spin rounded-full border-2 border-slate-300 border-t-indigo-600" />
-                      Thinking…
+                    <span className="inline-flex items-center gap-2 text-[var(--color-text-muted)] animate-pulse">
+                      <span className="flex gap-1">
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-text-secondary)] animate-typing-dot" style={{ animationDelay: '0s' }} />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-text-secondary)] animate-typing-dot" style={{ animationDelay: '0.2s' }} />
+                        <span className="h-1.5 w-1.5 rounded-full bg-[var(--color-text-secondary)] animate-typing-dot" style={{ animationDelay: '0.4s' }} />
+                      </span>
                     </span>
                   )}
                 </p>
@@ -149,25 +180,32 @@ export default function AIPlanner() {
             </div>
           ))}
           {chat.length === 0 && (
-            <p className="rounded-xl border border-dashed border-slate-300 px-4 py-6 text-center text-sm text-slate-400 dark:border-slate-700">
-              Try: "Plan my tasks for today" · "What should I work on first?" · "Break this project into smaller tasks."
-            </p>
+            <div className="flex flex-col items-center justify-center py-10 text-center">
+              <p className="rounded-xl border border-dashed border-[var(--color-border)] px-6 py-4 text-sm text-[var(--color-text-muted)] bg-[var(--color-bg-card-secondary)] max-w-md">
+                Try: "Plan my tasks for today" · "What should I work on first?" · "Break this project into smaller tasks."
+              </p>
+            </div>
           )}
+          <div ref={chatEndRef} />
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); ask() }} className="flex gap-2">
-          <input
-            value={question}
-            onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask anything about your tasks…"
-            className="h-11 flex-1 rounded-xl border border-slate-300 bg-white px-4 text-sm outline-none transition-shadow focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800"
-          />
+        {/* Chat input area */}
+        <form onSubmit={(e) => { e.preventDefault(); ask() }} className="mt-4 flex gap-2">
+          <div className="relative flex-1 glow-border">
+            <input
+              value={question}
+              onChange={(e) => setQuestion(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Ask anything about your tasks…"
+              className="h-12 w-full rounded-2xl border-transparent bg-[var(--color-input-bg)] px-4 text-sm text-[var(--color-input-text)] outline-none transition-all duration-200 placeholder-[var(--color-input-placeholder)]"
+            />
+          </div>
           <button
             type="submit"
             disabled={askLoading}
-            className="h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 px-5 text-sm font-semibold text-white shadow-sm transition-shadow hover:shadow-md disabled:opacity-50"
+            className="h-12 rounded-2xl bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] px-5 text-sm font-semibold text-white shadow-[var(--color-shadow-glow)] transition-all duration-200 hover:shadow-[var(--color-shadow-focus)] hover:-translate-y-0.5 disabled:opacity-50 disabled:saturate-50 flex items-center"
           >
-            {askLoading ? '⏳' : 'Ask'}
+            {askLoading ? '⏳' : 'Send'}
           </button>
         </form>
       </section>

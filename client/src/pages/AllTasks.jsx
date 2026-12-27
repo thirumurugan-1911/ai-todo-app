@@ -36,22 +36,22 @@ export default function AllTasks() {
   }
 
   const selectCls =
-    'h-10 rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none transition-shadow focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800'
+    'h-10 rounded-xl border border-[var(--color-border)] bg-[var(--color-input-bg)] px-3 text-sm text-[var(--color-input-text)] outline-none transition-all duration-200 focus:border-[var(--color-accent-primary)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--color-accent-primary),transparent_80%)]'
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl space-y-6 animate-fade-in">
       <PageHeader icon="📝" title="All Tasks" subtitle="Search, filter, and manage everything in one place." />
 
       {/* Filter bar */}
-      <div className="mb-6 flex flex-wrap gap-2 rounded-2xl border border-slate-200/70 bg-white p-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <div className="mb-2 flex flex-wrap gap-2 rounded-2xl border border-[var(--color-border)] p-3 shadow-[var(--color-shadow-xl)] glass sm:p-4">
         <div className="relative min-w-40 flex-1">
-          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-slate-400">🔍</span>
+          <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-sm text-[var(--color-text-muted)]">🔍</span>
           <input
             type="search"
             placeholder="Search tasks…"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="h-10 w-full rounded-xl border border-slate-300 bg-white pl-9 pr-3 text-sm outline-none transition-shadow focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/15 dark:border-slate-700 dark:bg-slate-800"
+            className="h-10 w-full rounded-xl border-transparent bg-[var(--color-input-bg)] pl-9 pr-3 text-sm text-[var(--color-input-text)] outline-none transition-all placeholder-[var(--color-input-placeholder)] focus:ring-4 focus:ring-[color-mix(in_srgb,var(--color-accent-primary),transparent_80%)]"
           />
         </div>
         <select className={selectCls} value={filters.filter} onChange={(e) => setFilters((f) => ({ ...f, filter: e.target.value }))}>

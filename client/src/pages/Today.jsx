@@ -35,14 +35,14 @@ export default function Today() {
   const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
-    <div className="mx-auto max-w-3xl">
+    <div className="mx-auto max-w-3xl space-y-6 animate-fade-in">
       <PageHeader icon="📅" title="Today" subtitle={todayLabel} />
 
       {overdue.length > 0 && (
-        <section className="mb-8">
-          <h2 className="mb-3.5 flex items-center gap-2 text-lg font-bold text-rose-600 dark:text-rose-400">
+        <section className="mb-6 animate-slide-up">
+          <h2 className="mb-3.5 flex items-center gap-2 text-lg font-bold text-rose-400">
             ⚠ Overdue
-            <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-rose-200 dark:bg-rose-500/10 dark:ring-rose-500/30">
+            <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold ring-1 ring-rose-500/30 text-rose-400">
               {overdue.length}
             </span>
           </h2>
@@ -50,15 +50,17 @@ export default function Today() {
         </section>
       )}
 
-      <section>
-        <h2 className="mb-3.5 flex items-center gap-2 text-lg font-bold">
-          Due today
-          {today.length > 0 && (
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-              {today.length}
-            </span>
-          )}
-        </h2>
+      <section className="animate-slide-up anim-delay-1">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--color-text-primary)]">
+            Due today
+            {today.length > 0 && (
+              <span className="rounded-full bg-[#8B5CF6]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8B5CF6]">
+                {today.length}
+              </span>
+            )}
+          </h2>
+        </div>
         <TaskList tasks={today} loading={loading} emptyMessage="Nothing due today. Add a task with today's due date!"
           onToggle={onToggle} onEdit={openForm} onDelete={onDelete} />
       </section>

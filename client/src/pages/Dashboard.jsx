@@ -43,10 +43,11 @@ export default function Dashboard() {
   const todayLabel = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' })
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="mx-auto max-w-5xl space-y-8 animate-fade-in">
       <PageHeader icon="📊" title="Dashboard" subtitle={`${todayLabel} — here's your day at a glance.`} />
 
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+      {/* Stat cards */}
+      <div className="mb-2 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         <StatsCard icon="📅" label="Due today" value={stats?.dueToday ?? '–'} color="indigo" />
         <StatsCard icon="⏳" label="Pending" value={stats?.pending ?? '–'} color="amber" />
         <StatsCard icon="✅" label="Completed" value={stats?.completed ?? '–'} color="emerald" />
@@ -55,47 +56,53 @@ export default function Dashboard() {
 
       {/* Overall progress */}
       {stats && (
-        <div className="mb-8 rounded-2xl border border-slate-200/70 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="rounded-2xl border border-[var(--color-border)] p-5 shadow-[var(--color-shadow-xl)] glass sm:p-6">
           <div className="flex items-center justify-between">
-            <p className="text-sm font-semibold">Overall completion</p>
-            <p className="text-sm font-bold text-indigo-600 dark:text-indigo-400">{pct}%</p>
+            <p className="text-sm font-semibold text-[var(--color-text-primary)]">Overall completion</p>
+            <p className="text-sm font-bold text-[var(--color-accent-secondary)]">{pct}%</p>
           </div>
-          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800">
+          <div className="mt-3 h-2.5 overflow-hidden rounded-full bg-[var(--color-border)]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-violet-500 transition-[width] duration-500"
+              className="h-full rounded-full bg-gradient-to-r from-[var(--color-accent-primary)] to-[var(--color-accent-secondary)] transition-[width] duration-700"
               style={{ width: `${pct}%` }}
             />
           </div>
           {stats.overdue > 0 && (
-            <p className="mt-2.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            <p className="mt-2.5 text-xs font-medium text-rose-400">
               ⚠ {stats.overdue} task{stats.overdue > 1 ? 's are' : ' is'} overdue — check the Today page.
             </p>
           )}
         </div>
       )}
 
-      <section className="mb-8">
-        <h2 className="mb-3.5 flex items-center gap-2 text-lg font-bold">
-          Today's tasks
-          {todayTasks.length > 0 && (
-            <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-semibold text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400">
-              {todayTasks.length}
-            </span>
-          )}
-        </h2>
+      {/* Today's tasks */}
+      <section className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--color-text-primary)]">
+            Today's tasks
+            {todayTasks.length > 0 && (
+              <span className="rounded-full bg-[#8B5CF6]/20 px-2.5 py-0.5 text-xs font-semibold text-[#8B5CF6]">
+                {todayTasks.length}
+              </span>
+            )}
+          </h2>
+        </div>
         <TaskList tasks={todayTasks} loading={loading} emptyMessage="Nothing due today — enjoy! 🎉"
           onToggle={onToggle} onEdit={openForm} onDelete={onDelete} />
       </section>
 
+      {/* High priority tasks */}
       <section>
-        <h2 className="mb-3.5 flex items-center gap-2 text-lg font-bold">
-          High priority
-          {highTasks.length > 0 && (
-            <span className="rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-600 dark:bg-rose-500/10 dark:text-rose-400">
-              {highTasks.length}
-            </span>
-          )}
-        </h2>
+        <div className="flex items-center justify-between mb-4">
+          <h2 className="flex items-center gap-2 text-lg font-bold text-[var(--color-text-primary)]">
+            High priority
+            {highTasks.length > 0 && (
+              <span className="rounded-full bg-rose-500/20 px-2.5 py-0.5 text-xs font-semibold text-rose-400">
+                {highTasks.length}
+              </span>
+            )}
+          </h2>
+        </div>
         <TaskList tasks={highTasks} loading={loading} emptyMessage="No high-priority tasks pending. Nice!"
           onToggle={onToggle} onEdit={openForm} onDelete={onDelete} />
       </section>
