@@ -5,3 +5,7 @@ dist/
 *.log
 
 .vscode/
+/android/
+/capacitor.config.json
+/package.json
+/package-lock.json
