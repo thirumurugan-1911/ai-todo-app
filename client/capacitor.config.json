@@ -1,5 +1,12 @@
+
 {
-  "appId": "com.thirumurugan.aitodo",
-  "appName": "AI To-Do",
-  "webDir": "dist"
+  "appId": "com.thirumurugan.dailyplanner",
+  "appName": "Daily Planner",
+  "webDir": "dist",
+  "server": {
+    "cleartext": true
+  },
+  "android": {
+    "allowMixedContent": true
+  }
 }
